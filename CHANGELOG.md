@@ -4,6 +4,7 @@ Notable changes to the Tilth website, newest first.
 
 ## 2026-12-30
 
+- Added WalletConnect: scan a code from a computer, or pick a wallet app on a phone. The Privacy page says what it receives.
 - Weekend ranges now say plainly that they cover one weekend. Before, the text read as a forecast for Monday on any day of the week.
 - The GitHub link in the footer opens this repository.
 - Added this changelog.

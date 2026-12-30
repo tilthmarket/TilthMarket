@@ -38,7 +38,7 @@ node server.mjs
 
 Then open http://localhost:4173. To use another RPC, set `RPC_URL`.
 
-WalletConnect needs a Project ID in `public/config.js`. Without one, browser wallets still work.
+WalletConnect uses the Project ID in `public/cfg.js`. The ID is public and limited to Tilth's own domains, so use your own from dashboard.walletconnect.com, or leave it empty. Browser wallets work without it.
 
 ## Tests
 

@@ -6,7 +6,8 @@ USDG='0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';IRM='0x2BD3d5965B26B51814AC951
 L=[('0x66306c087add8907752320b309934abcc354d21626de8115c79df49d9c214edc','0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC','0xC5b8A6C5fDF14f9744dB1C8595f49E42Ce23031a',625),('0xeb1739b2a69dd22a4285d366a06698a01018b37c24d2994fefe19cc72f313613','0x117cc2133c37B721F49dE2A7a74833232B3B4C0C','0xae67AE490E82F186F34977Cb6ed117b2585ECf6F',770),('0x95312f02c1dae8407b2c80468a5657a9bd19c45ac277f1a61aa52c11444c5314','0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC','0x418dA8bE2D981f152fd9Fc64ED42BE2Cdea52c5A',625)]
 api=[dict(market_id=i,loan_token=USDG,collateral_token=c,oracle_address=o,irm_address=IRM,lltv_wad=str(l*10**15)) for i,c,o,l in L]
 api.append({**api[0],'oracle_address':'0x'+'66'*20}) # tampered: must be dropped
-import time
+import time,re
+CFGJS=open(os.path.dirname(os.path.abspath(__file__))+'/../public/cfg.js').read();WCID=re.search(r"walletConnect: '[^']*'",CFGJS)[0]
 VA='0x'+'ca'*20;VB='0x'+'cb'*20;GAPS=dict(at=1798275600,rows=[dict(sym='NVDA',name='NVIDIA',token=L[0][1],price=141,updated=1798200000,trading=140.8,depth=247000,pool='0x'+'aa'*20,n=26,band=.062,typical=.018,worst=-.081,best=.074),dict(sym='SPY',name='S&P 500',token=L[1][1],price=743,updated=1798200000,trading=None,depth=None,pool=None,n=5,band=None)])
 def morpho(route):
     u=route.request.url;T=int(time.time())//86400*86400
@@ -73,7 +74,7 @@ with P() as p:
         g.wait_for_timeout(600);O=os.environ.get('SHOT');O and g.screenshot(path=f'{O}/a{w}.png');O and g.screenshot(path=f'{O}/f{w}.png',full_page=True)
         O and (g.locator('#markets').scroll_into_view_if_needed(),g.wait_for_timeout(700),g.locator('#markets').screenshot(path=f'{O}/b{w}.png'))
         g.wait_for_selector('#h-vaults .vr');assert g.locator('#h-vaults .vr').count()==1 and '<b>' in g.inner_text('#h-vaults') and 'plus 0.5% a year' in g.inner_text('#h-vaults');O and g.locator('#vault-list').screenshot(path=f'{O}/v{w}.png')
-        g.evaluate("location.hash='app'");g.click('#wal');assert g.locator('#wl button').is_disabled();g.check('#elig');g.click('#wl button');g.wait_for_selector('#pf .pos');assert g.evaluate('ethereum.chain')=='0x1237'
+        g.evaluate("location.hash='app'");g.click('#wal');assert g.locator('#wl button').first.is_disabled();g.check('#elig');g.click('#wl button >> nth=0');g.wait_for_selector('#pf .pos');assert g.evaluate('ethereum.chain')=='0x1237'
         def pick(i):g.click('[data-for=a-m]');g.wait_for_selector('#pk[open]');g.click(f'#pk [data-pick="{i}"]');assert g.input_value('#a-m')==i
         def act(k):g.click('[data-mode=%s]'%('lend' if k in('supply','withdraw') else 'borrow'));g.click(f'[data-k={k}]')
         pick(L[0][0]);g.click('[data-for=a-m]');assert g.locator('#pk .pkr').count()==2;g.click('#pk [data-more]');assert g.locator('#pk .pkr').count()==3;g.fill('#pk input','spy');assert g.locator('#pk .pkr').count()==1;O and (g.fill('#pk input',''),g.wait_for_timeout(500),g.screenshot(path=f'{O}/p{w}.png'));g.click('#pk .pkx')
@@ -109,11 +110,11 @@ with P() as p:
         assert g.evaluate('document.documentElement.scrollWidth')==w and not errs,errs
         g.evaluate("location.hash='guide'");O and (g.wait_for_timeout(300),g.screenshot(path=f'{O}/e{w}.png',full_page=True));g.add_init_script("window.ethereum&&(ethereum.chain='0x1237')");g.reload();g.wait_for_function("document.getElementById('wal').textContent.includes('Disconnect')");print(w,'ok')
     x=b.new_context(viewport=dict(width=360,height=740),user_agent='Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile');g=x.new_page()
-    g.route('**/rpc',rpc);g.route('**/gaps.json',lambda r:r.fulfill(json=GAPS));g.route('**/morpho/**',morpho);g.route('**fonts.g**',lambda r:r.abort())
+    g.route('**/cfg.js',lambda r:r.fulfill(body=CFGJS.replace(WCID,"walletConnect: ''"),content_type='text/javascript'));g.route('**/rpc',rpc);g.route('**/gaps.json',lambda r:r.fulfill(json=GAPS));g.route('**/morpho/**',morpho);g.route('**fonts.g**',lambda r:r.abort())
     g.goto('http://localhost:4173/#app');g.wait_for_selector('[data-for=a-m]:not([disabled])');g.wait_for_timeout(2500);O=os.environ.get('SHOT');O and g.screenshot(path=f'{O}/h.png');g.click('#wal');assert g.get_attribute('#wl a','href')=='https://link.metamask.io/dapp/localhost:4173';assert g.locator('#elig').is_hidden();assert g.evaluate('document.documentElement.scrollWidth')==360;g.wait_for_timeout(500);O and g.screenshot(path=f'{O}/i.png');print('phone without wallet ok')
     # Backup route, cached market list and country limit.
     g=b.new_page(viewport=dict(width=1280,height=900));g.add_init_script(WAL);g.route('**/rpc',lambda r:r.fulfill(status=503));g.route('**/rpc2',rpc);g.route('**/morpho/**',morpho);g.route('**/region',lambda r:r.fulfill(json=dict(limited=True)));g.route('**fonts.g**',lambda r:r.abort())
-    g.goto('http://localhost:4173/#app');g.wait_for_selector('[data-for=a-m]:not([disabled])');g.click('#wal');assert g.locator('#elig').is_hidden() and g.locator('#lm').is_visible();g.click('#wl button');g.wait_for_selector('#pf .pos');g.click('#pf .pos button')
+    g.goto('http://localhost:4173/#app');g.wait_for_selector('[data-for=a-m]:not([disabled])');g.click('#wal');assert g.locator('#elig').is_hidden() and g.locator('#lm').is_visible();g.click('#wl button >> nth=0');g.wait_for_selector('#pf .pos');g.click('#pf .pos button')
     g.fill('#amt','5');assert 'not available' in g.inner_text('#msg') and g.locator('#go').is_disabled();g.click('[data-k=withdraw]');g.fill('#amt','5');assert g.locator('#go').is_enabled(),g.inner_text('#msg')
     g.unroute('**/morpho/**');g.route('**/morpho/**',lambda r:r.fulfill(status=500));g.reload();g.wait_for_selector('[data-for=a-m]:not([disabled])')
     for u in('terms','privacy'):g.goto('http://localhost:4173/'+u);g.wait_for_selector('[aria-label=Support] a')
@@ -123,7 +124,7 @@ with P() as p:
     STUB="""export const qr=t=>({n:21,d:'M0 0h7v7h-7z'});export async function make(o){const h={},p={session:sessionStorage.s?{}:null,chain:sessionStorage.s?4663:1,on(e,f){h[e]=f},async connect(){h.display_uri('wc:test@2?relay-protocol=irn');await new Promise(r=>window.approve=r);p.session={};sessionStorage.s=1},async disconnect(){p.session=null;delete sessionStorage.s},async request({method,params}){if(method==='eth_chainId')return p.chain;if(method==='wallet_switchEthereumChain'){p.chain=Number(params[0].chainId);return null}return ['%s']}};window.opts=o;return p}"""%ME
     for ua,ph in((None,0),('Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile',1)):
         x=b.new_context(viewport=dict(width=390 if ph else 1280,height=844),**(dict(user_agent=ua) if ua else {}));g=x.new_page();errs=[];g.on('pageerror',lambda e:errs.append(str(e)))
-        g.route('**/rpc',rpc);g.route('**/gaps.json',lambda r:r.fulfill(json=GAPS));g.route('**/morpho/**',morpho);g.route('**fonts.g**',lambda r:r.abort());g.route('**/wc.js',lambda r:r.fulfill(body=STUB,content_type='text/javascript'));g.route('**/cfg.js',lambda r:r.fulfill(body=open(os.path.dirname(os.path.abspath(__file__))+'/../public/cfg.js').read().replace("walletConnect: ''","walletConnect: 'x'"),content_type='text/javascript'))
+        g.route('**/rpc',rpc);g.route('**/gaps.json',lambda r:r.fulfill(json=GAPS));g.route('**/morpho/**',morpho);g.route('**fonts.g**',lambda r:r.abort());g.route('**/wc.js',lambda r:r.fulfill(body=STUB,content_type='text/javascript'));g.route('**/cfg.js',lambda r:r.fulfill(body=open(os.path.dirname(os.path.abspath(__file__))+'/../public/cfg.js').read().replace(WCID,"walletConnect: 'x'"),content_type='text/javascript'))
         g.goto('http://localhost:4173/#app');g.wait_for_selector('[data-for=a-m]:not([disabled])');g.click('#wal');g.check('#elig');g.click('text=WalletConnect >> nth=-1');g.wait_for_selector('#wq a' if ph else '#wq svg');O and g.screenshot(path=f'{O}/wc{ph}.png')
         if ph:assert g.get_attribute('#wq a','href')=='https://metamask.app.link/wc?uri=wc%3Atest%402%3Frelay-protocol%3Dirn'
         g.click('#cw [data-close]');g.evaluate('approve()');g.wait_for_timeout(200);assert 'Connect wallet' in g.inner_text('#wal') and not g.evaluate('sessionStorage.s')

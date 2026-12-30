@@ -6,7 +6,7 @@ export const CFG = {
   explorer: 'https://robinhoodchain.blockscout.com',
   rpc: ['/rpc', '/rpc2'], // main route, then backup; proxied by vercel.json or server.mjs
   api: '/morpho',
-  walletConnect: '',      // project ID from dashboard.walletconnect.com; public by design, limited to your domains there
+  walletConnect: '5590039a84764fce97f383f05983b54f',      // project ID from dashboard.walletconnect.com; public by design, limited to your domains there
   morpho: '0x9D53d5E3bd5E8d4Cbfa6DB1ca238AEA02E651010',
   irm: '0x2BD3d5965B26B51814AC95127B2b80dD6CcC0fa1',
   usdg: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',
