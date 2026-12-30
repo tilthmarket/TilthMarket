@@ -1,6 +1,6 @@
 // One footer for every page. Fill these in when they exist; empty ones stay honest instead of linking nowhere.
 const X='https://x.com/tilthmarket';
-const GITHUB='https://github.com/tilthmarket';
+const GITHUB='https://github.com/tilthmarket/TilthMarket';
 const EMAIL='tilthmarket@gmail.com';
 const ext=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
 document.getElementById('ft').innerHTML=`<div class="w ftg"><div><a class="logo" href="/#top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path class="sun" d="M13 16A11 11 0 0 1 35 16Q24 20.5 13 16Z"/><path class="t1" d="M4 21Q24 31 44 21"/><path class="t2" d="M11.5 32Q24 38 36.5 32"/><path class="t3" d="M19 42Q24 44 29 42"/></svg>Tilth</a><p class="note">An independent interface to Morpho on Robinhood Chain. Not affiliated with Robinhood or Morpho.</p></div>

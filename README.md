@@ -57,4 +57,5 @@ python3 test/ui.py
 | `api/` | Vercel functions that fill pages with current figures |
 | `shell/` | HTML for those pages |
 | `test/` | Tests |
+| `CHANGELOG.md` | What changed, by date |
 | `vercel.json` | Routes, proxies, security headers and country limits |

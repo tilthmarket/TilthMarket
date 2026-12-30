@@ -94,7 +94,7 @@ function panel(){const m=sel;$('panel').hidden=!m;if(!m)return;$('a-m').value=m.
 // Holds the loan against past weekends, and offers the amount that would bring it back to safety.
 let gaps={};fetch('/gaps.json').then(r=>r.ok?r.json():null).then(g=>{if(g?.rows){gaps=Object.fromEntries(g.rows.map(r=>[r.token.toLowerCase(),r]));paint()}}).catch(()=>{});
 function week(m,x,lend,lim,ltv){const g=gaps[m.collateral.toLowerCase()],o=$('wk');if(!g?.band){o.innerHTML='';return}const need=Math.max(1-1/(1+g.band),-g.worst),past=`Its biggest fall over ${g.n} past weekends was ${pc(Math.max(0,-g.worst),1)}.`,desk='<a href="/weekend">Weekend desk</a>';
- if(lend||!x.debt){o.innerHTML=`<p class="note"><b>Weekend check.</b> ${esc(m.sym)} usually opens on Monday within ${pc(g.band,1)} of its last price. ${past} ${desk}</p>`;return}
+ if(lend||!x.debt){o.innerHTML=`<p class="note"><b>Weekend check.</b> Over a weekend, ${esc(m.sym)} usually stays within ${pc(g.band,1)} of its last price. ${past} ${desk}</p>`;return}
  const room=1-ltv/lim;if(room>=need){o.innerHTML=`<p class="note"><b>Weekend check passed.</b> The price can fall ${pc(room,1)} before liquidation. ${past} A worse one is always possible. ${desk}</p>`;return}
  // Aim for a debt that survives the fall, with the same small margin on both ways out.
  const keep=BigInt(Math.floor((1-need)*995000)),hold=C.maxDebt(x.coll,m.price,m.lltv)*keep/1000000n,pay=pos0(x.debt-hold),add=pos0(C.needed(x.debt,m.price,m.lltv)*1000000n/keep-x.coll);
